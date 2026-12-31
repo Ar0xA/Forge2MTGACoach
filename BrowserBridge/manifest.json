@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Forge2MTGACoach",
+  "version": "0.1.0",
+  "description": "Send your visible Forge match to your running local Forge2MTGACoach desktop app.",
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "forge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    }
+  ]
+}

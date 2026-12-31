@@ -1,0 +1,66 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and publish ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Run bridge checks
+        run: dotnet run --project Tests/BridgeChecks.csproj --configuration Release
+      - name: Publish self-contained desktop app
+        run: dotnet publish Forge2MTGACoach.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o package -p:DebugType=None
+      - name: Package Linux executable and dependencies
+        if: runner.os == 'Linux'
+        run: tar -czf Forge2MTGACoach-0.1-beta-linux-x64.tar.gz -C package .
+      - name: Package Windows executable and dependencies
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path package/* -DestinationPath Forge2MTGACoach-0.1-beta-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Forge2MTGACoach-${{ matrix.rid }}
+          path: Forge2MTGACoach-0.1-beta-${{ matrix.rid }}.*
+          if-no-files-found: error
+
+  beta:
+    name: Publish 0.1 BETA
+    needs: build
+    if: github.ref == 'refs/tags/v0.1-beta' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: Create prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" --verify-tag --prerelease --title "0.1 BETA" \
+            --notes "Windows and Linux x64 builds include the .NET runtime. Extract the entire archive and follow the [setup guide](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}#quick-start). Please [report bugs](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/issues) with secrets and private cards removed." \
+            downloads/*.tar.gz downloads/*.zip

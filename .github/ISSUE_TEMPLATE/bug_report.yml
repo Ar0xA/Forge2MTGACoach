@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a problem with Forge2MTGACoach
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Remove access tokens, API keys, settings files and hidden cards before sharing anything here.
+  - type: input
+    id: versions
+    attributes:
+      label: Which versions did you use?
+      description: Include your OS, Forge2MTGACoach, Forge Web, Firefox and MTGA Coach versions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include game format, number of players and phase if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the status text or a cropped screenshot if helpful.
+    validations:
+      required: true

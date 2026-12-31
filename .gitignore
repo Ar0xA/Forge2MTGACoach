@@ -1,0 +1,24 @@
+bin/
+obj/
+.idea/
+.vs/
+*.user
+.avalonia-build-tasks/
+# Local match data, settings and release outputs
+Player.log
+*.log
+*.jsonl
+.env
+.env.*
+settings.json
+coach-session/
+coach-path-backup.json*
+package/
+downloads/
+*.AppImage
+*.mtga
+*.sqlite*
+*.db
+
+# Local planning notes
+PROJECT_BRIEF.md
